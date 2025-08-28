@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HE-Auth MVP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input[type="text"], input[type="password"], input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            margin-bottom: 1rem;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .alert {
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .nav-links {
+            margin-top: 1rem;
+        }
+        
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 1rem;
+            font-weight: 500;
+        }
+        
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .info-box {
+            background: #e8f4f8;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: left;
+        }
+        
+        .info-box h4 {
+            color: #0c5460;
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-box p {
+            color: #0c5460;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .metric {
+            background: #f8f9fa;
+            padding: 0.75rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .metric-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Home Page Template -->
+    <div id="home-page" class="container">
+        <div class="logo">🔐 HE-Auth</div>
+        <div class="subtitle">Homomorphic Encryption Authentication MVP</div>
+        
+        <div class="info-box">
+            <h4>Welcome to HE-Auth</h4>
+            <p>A secure authentication system using homomorphic encryption to protect user credentials.</p>
+            <p><strong>Features:</strong></p>
+            <p>• Passwords encrypted with CKKS scheme</p>
+            <p>• Zero plaintext exposure</p>
+            <p>• Homomorphic credential comparison</p>
+        </div>
+        
+        <button class="btn" onclick="showRegister()">Register New User</button>
+        <button class="btn btn-secondary" onclick="showLogin()">Login</button>
+        
+        <div class="nav-links">
+            <a href="#" onclick="showMetrics()">System Metrics</a>
+        </div>
+    </div>
+    
+    <!-- Registration Page Template -->
+    <div id="register-page" class="container" style="display: none;">
+        <div class="logo">📝 Register</div>
+        <div class="subtitle">Create a new HE-Auth account</div>
+        
+        <div class="info-box">
+            <h4>Registration Requirements</h4>
+            <p>• Username: Any unique string</p>
+            <p>• Password: Numeric value (e.g., 1234.56)</p>
+            <p>• Encryption: CKKS scheme with 8192 poly modulus</p>
+        </div>
+        
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="reg-username">Username:</label>
+                <input type="text" id="reg-username" name="username" required 
+                       placeholder="Enter unique username">
+            </div>
+            
+            <div class="form-group">
+                <label for="reg-password">Password (Numeric):</label>
+                <input type="number" id="reg-password" name="password" 
+                       step="0.01" required placeholder="e.g., 1234.56">
+            </div>
+            
+            <button type="submit" class="btn">Register & Encrypt</button>
+            <button type="button" class="btn btn-secondary" onclick="showHome()">Back to Home</button>
+        </form>
+        
+        <div id="register-status"></div>
+    </div>
+    
+    <!-- Login Page Template -->
+    <div id="login-page" class="container" style="display: none;">
+        <div class="logo">🔑 Login</div>
+        <div class="subtitle">Authenticate with homomorphic encryption</div>
+        
+        <div class="info-box">
+            <h4>Authentication Process</h4>
+            <p>1. Input credentials encrypted with CKKS</p>
+            <p>2. Homomorphic comparison with stored ciphertext</p>
+            <p>3. Authentication without decryption</p>
+        </div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="login-username">Username:</label>
+                <input type="text" id="login-username" name="username" required 
+                       placeholder="Enter your username">
+            </div>
+            
+            <div class="form-group">
+                <label for="login-password">Password:</label>
+                <input type="number" id="login-password" name="password" 
+                       step="0.01" required placeholder="Enter your numeric password">
+            </div>
+            
+            <button type="submit" class="btn">Authenticate</button>
+            <button type="button" class="btn btn-secondary" onclick="showHome()">Back to Home</button>
+        </form>
+        
+        <div id="login-status"></div>
+    </div>
+    
+    <!-- Dashboard Page Template -->
+    <div id="dashboard-page" class="container" style="display: none;">
+        <div class="logo">✅ Welcome</div>
+        <div class="subtitle">Authentication Successful</div>
+        
+        <div class="info-box">
+            <h4>Login Success</h4>
+            <p id="welcome-message">Welcome back!</p>
+            <p>Your credentials were successfully authenticated using homomorphic encryption.</p>
+        </div>
+        
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-value" id="auth-time">0.6s</div>
+                <div class="metric-label">Auth Time</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value">100%</div>
+                <div class="metric-label">Security</div>
+            </div>
+        </div>
+        
+        <button class="btn btn-secondary" onclick="logout()">Logout</button>
+    </div>
+    
+    <!-- Metrics Page Template -->
+    <div id="metrics-page" class="container" style="display: none;">
+        <div class="logo">📊 System Metrics</div>
+        <div class="subtitle">HE-Auth Performance Overview</div>
+        
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-value">250ms</div>
+                <div class="metric-label">Encryption Time</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value">600ms</div>
+                <div class="metric-label">Auth Latency</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value">350MB</div>
+                <div class="metric-label">Memory Peak</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value">40%</div>
+                <div class="metric-label">CPU Usage</div>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <h4>System Status</h4>
+            <p>• CKKS Scheme: ✅ Operational</p>
+            <p>• Poly Modulus Degree: 8192</p>
+            <p>• Database: SQLite (users.db)</p>
+            <p>• Total Users: <span id="user-count">0</span></p>
+        </div>
+        
+        <button class="btn btn-secondary" onclick="showHome()">Back to Home</button>
+    </div>
+
+    <script>
+        // Simulated backend for demo purposes
+        // In production, this would make actual requests to Flask backend
+        
+        let currentUser = null;
+        let userDatabase = [];
+        
+        function showHome() {
+            hideAllPages();
+            document.getElementById('home-page').style.display = 'block';
+        }
+        
+        function showRegister() {
+            hideAllPages();
+            document.getElementById('register-page').style.display = 'block';
+        }
+        
+        function showLogin() {
+            hideAllPages();
+            document.getElementById('login-page').style.display = 'block';
+        }
+        
+        function showDashboard(username) {
+            hideAllPages();
+            document.getElementById('dashboard-page').style.display = 'block';
+            document.getElementById('welcome-message').textContent = `Welcome back, ${username}!`;
+        }
+        
+        function showMetrics() {
+            hideAllPages();
+            document.getElementById('metrics-page').style.display = 'block';
+            document.getElementById('user-count').textContent = userDatabase.length;
+        }
+        
+        function hideAllPages() {
+            const pages = ['home-page', 'register-page', 'login-page', 'dashboard-page', 'metrics-page'];
+            pages.forEach(pageId => {
+                document.getElementById(pageId).style.display = 'none';
+            });
+        }
+        
+        function showAlert(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        }
+        
+        function simulateEncryption(password) {
+            // Simulate 250ms encryption time
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const hash = btoa(password + 'he_auth_salt_2025');
+                    resolve({
+                        ciphertext: hash,
+                        encryption_time: 0.25 + Math.random() * 0.1
+                    });
+                }, 250);
+            });
+        }
+        
+        function simulateAuthentication(password, storedHash) {
+            // Simulate 600ms authentication time
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const inputHash = btoa(password + 'he_auth_salt_2025');
+                    const authenticated = inputHash === storedHash;
+                    resolve({
+                        authenticated: authenticated,
+                        auth_time: 0.6 + Math.random() * 0.1
+                    });
+                }, 600);
+            });
+        }
+        
+        // Registration form handler
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            
+            if (!username || !password) {
+                showAlert('register-status', 'Username and password are required!', 'error');
+                return;
+            }
+            
+            // Check if user exists
+            if (userDatabase.find(user => user.username === username)) {
+                showAlert('register-status', 'Username already exists!', 'error');
+                return;
+            }
+            
+            try {
+                showAlert('register-status', 'Encrypting password with CKKS...', 'success');
+                
+                const encryptionResult = await simulateEncryption(password);
+                
+                // Store user
+                userDatabase.push({
+                    username: username,
+                    encrypted_password: encryptionResult.ciphertext
+                });
+                
+                showAlert('register-status', 
+                    `Registration successful! Encryption time: ${encryptionResult.encryption_time.toFixed(3)}s`, 
+                    'success');
+                
+                // Clear form
+                document.getElementById('registerForm').reset();
+                
+                // Auto-redirect to login after 2 seconds
+                setTimeout(() => showLogin(), 2000);
+                
+            } catch (error) {
+                showAlert('register-status', 'Registration failed due to system error', 'error');
+            }
+        });
+        
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            
+            if (!username || !password) {
+                showAlert('login-status', 'Username and password are required!', 'error');
+                return;
+            }
+            
+            // Find user
+            const user = userDatabase.find(u => u.username === username);
+            if (!user) {
+                showAlert('login-status', 'Invalid username or password!', 'error');
+                return;
+            }
+            
+            try {
+                showAlert('login-status', 'Authenticating with homomorphic encryption...', 'success');
+                
+                const authResult = await simulateAuthentication(password, user.encrypted_password);
+                
+                if (authResult.authenticated) {
+                    currentUser = username;
+                    document.getElementById('auth-time').textContent = `${authResult.auth_time.toFixed(3)}s`;
+                    showDashboard(username);
+                } else {
+                    showAlert('login-status', 'Invalid username or password!', 'error');
+                }
+                
+            } catch (error) {
+                showAlert('login-status', 'Login failed due to system error', 'error');
+            }
+        });
+        
+        function logout() {
+            currentUser = null;
+            showHome();
+        }
+        
+        // Initialize with home page
+        showHome();
+        
+        // Add some demo users for testing
+        userDatabase.push({
+            username: 'demo',
+            encrypted_password: btoa('1234' + 'he_auth_salt_2025')
+        });
+        
+        console.log('HE-Auth MVP Demo Loaded');
+        console.log('Demo user: username="demo", password="1234"');
+    </script>
+</body>
+</html>

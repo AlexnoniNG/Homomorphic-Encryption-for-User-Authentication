@@ -1,0 +1,9 @@
+venv/
+*.pyc
+__pycache__/
+*.db
+*.csv
+*.txt
+*.log
+config.bat
+node_modules
